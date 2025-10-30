@@ -1,0 +1,147 @@
+
+## 1️⃣ Objectif général
+
+- 💿 Simuler un **crash système** causé par un disque plein.
+    
+- 🧰 Apprendre à **réparer le système** après saturation.
+    
+- 🧩 Créer et gérer des **partitions disque** sous Linux.
+    
+---
+
+## 2️⃣ Contexte rapide
+
+Un disque saturé empêche le système d’exploitation d’écrire, entraînant un blocage au redémarrage.  
+L’objectif est de **créer un environnement de test**, **simuler la saturation**, puis **restaurer** et **repartitionner** le disque.
+
+---
+
+## 3️⃣ Déroulé complet des étapes
+
+### 🟦 Étape 1 — Création de l’environnement de test
+
+1️⃣ Créer une machine virtuelle dans **VirtualBox**
+
+- 1 CPU
+    
+- 2 Go de RAM
+    
+- Disque dur : **15 Gio (taille fixe)**
+    
+
+2️⃣ Monter l’ISO **Ubuntu 22.04 LTS**.
+
+3️⃣ Installer Ubuntu avec le **partitionnement par défaut**.
+
+4️⃣ Vérifier les partitions :
+
+```bash
+sudo cfdisk
+```
+
+---
+
+### 🟦 Étape 2 — Simulation de la saturation du stockage
+
+1️⃣ Vérifier l’utilisation du disque :
+
+```bash
+df -h -t ext4
+```
+
+2️⃣ Surveiller en continu :
+
+```bash
+watch df -ht ext4
+```
+
+3️⃣ Remplir le disque :
+
+```bash
+dd if=/dev/zero of=~/Téléchargements/un-fichier
+```
+
+4️⃣ Interrompre la commande :  
+`Ctrl + C`
+
+5️⃣ Redémarrer la machine virtuelle.
+
+---
+
+### 🟦 Étape 3 — Réparer un système défaillant
+
+1️⃣ Redémarrer la VM bloquée :  
+`Host + Suppr`
+
+2️⃣ Ouvrir le menu GRUB :  
+`Échap`
+
+3️⃣ Choisir : **Options avancées pour Ubuntu → (recovery mode)**
+
+4️⃣ Ouvrir la console **administrateur (root)**.
+
+5️⃣ Se déplacer dans le dossier utilisateur :
+
+```bash
+cd /home/utilisateur
+```
+
+6️⃣ Supprimer le fichier saturant :
+
+```bash
+rm ~/Téléchargements/un-fichier
+```
+
+7️⃣ Redémarrer le système :
+
+```bash
+reboot
+```
+
+---
+
+### 🟦 Étape 4 — Créer des partitions
+
+1️⃣ Ajouter un **disque de 100 Mio** à la VM (dans les paramètres VirtualBox).
+
+2️⃣ Vérifier la détection du disque :
+
+```bash
+sudo lshw -C disk
+```
+
+3️⃣ Créer les partitions sur le disque :
+
+```bash
+sudo cfdisk /dev/sdb
+```
+
+- Choisir le format **dos (MBR)**
+    
+- Créer **5 partitions** : 4 × 20 Mio + la place restante
+    
+- Écrire la table de partitions
+    
+- Quitter `cfdisk`
+    
+
+4️⃣ Vérifier la création des partitions :
+
+```bash
+lsblk
+```
+
+---
+
+## 4️⃣ Résultat final
+
+- 🧱 Système réparé après crash disque.
+    
+- 💽 Nouvelles partitions créées et reconnues par le système.
+    
+- 🟢 Environnement fonctionnel et prêt pour d’autres tests.
+    
+
+---
+
+_(Atelier complet TSSR — “Partitionnement et Crash Test Ubuntu 22.04 LTS”)_
