@@ -1,0 +1,274 @@
+
+## 1️⃣ Objectif général
+
+- Créer et lier un **dépôt Git local** à un **dépôt distant GitHub**.
+    
+- Travailler à **deux collaborateurs** sur un même projet.
+    
+- Gérer les **fichiers ignorés (.gitignore)**.
+    
+- Créer et fusionner des **branches (Pull Request)**.
+    
+- Résoudre un **conflit de fusion (merge conflict)** manuellement.
+    
+
+---
+
+## 2️⃣ Contexte rapide
+
+Apprentissage collaboratif de Git et GitHub entre **Tic** (créateur du projet) et **Tac** (collaborateur).  
+L’objectif est de simuler un vrai travail en équipe : création, push, pull, PR, merge et résolution de conflit.
+
+---
+
+## 3️⃣ Déroulé complet des étapes
+
+---
+
+### 🟥 Étape 1 — Initialisation du projet
+
+→ Créer un dossier local vide.
+
+```bash
+mkdir wild-project
+cd wild-project
+```
+
+→ Créer un **repository GitHub public** nommé `wild-project` (sans README).
+
+→ Initialiser le dépôt local et lier au dépôt distant **en SSH**.
+
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin git@github.com:<TonProfil>/wild-project.git
+git push -u origin main
+```
+
+→ Vérifier le lien avec le dépôt distant.
+
+```bash
+git remote -v
+```
+
+→ Tac clone le dépôt depuis GitHub en le renommant.
+
+```bash
+git clone git@github.com:<Tic>/wild-project.git wild-tac
+```
+
+---
+
+### 🟥 Étape 2 — Création des fichiers
+
+→ Créer un fichier **README.md**.
+
+```bash
+echo "# wild-project" > README.md
+echo "Comment installer ce projet ?" >> README.md
+echo "Tout ce que nous avons à faire pour l'instant, c'est de le cloner." >> README.md
+```
+
+→ Tic crée un fichier.
+
+```bash
+echo "<!-- commentaire Tic -->" > another_file.html
+```
+
+→ Tac crée un autre fichier.
+
+```bash
+echo "<!-- commentaire Tac -->" > not_same_file.html
+```
+
+→ Tac crée un fichier sensible à ne **pas partager**.
+
+```bash
+echo "mot de passe secret" > secret_file.html
+```
+
+→ Créer un fichier **.gitignore** pour l’exclure du suivi Git.
+
+```bash
+echo "secret_file.html" > .gitignore
+```
+
+→ Vérifier les fichiers suivis.
+
+```bash
+git status
+```
+
+---
+
+### 🟥 Étape 3 — Premier commit et push
+
+→ Ajouter tous les fichiers et vérifier l’état du dépôt.
+
+```bash
+git add .
+git status
+```
+
+→ Faire un commit clair.
+
+```bash
+git commit -m "Ajout des fichiers et du .gitignore"
+```
+
+→ Tic pousse les fichiers sur le dépôt distant.
+
+```bash
+git push
+```
+
+→ Tac tente un push et obtient une **erreur de permission**.
+
+→ Tic ajoute Tac comme **collaborateur** :  
+**GitHub → Settings → Collaborators → Add collaborator**
+
+→ Tac accepte l’invitation reçue par email.
+
+→ Tac refait son push.
+
+```bash
+git push
+```
+
+---
+
+### 🟥 Étape 4 — Création de branches et Pull Request
+
+→ Mettre à jour la branche locale.
+
+```bash
+git pull
+```
+
+→ Créer une nouvelle branche.
+
+```bash
+git switch -c tic_branch
+```
+
+→ Tac crée sa propre branche.
+
+```bash
+git switch -c tac_branch
+```
+
+→ Créer un fichier commun.
+
+```bash
+echo "<!-- commentaire Tic -->" > same_file.html   # côté Tic
+echo "<!-- commentaire Tac -->" > same_file.html   # côté Tac
+```
+
+→ Commit et push de chaque branche.
+
+```bash
+git add .
+git commit -m "Ajout du fichier same_file.html"
+git push origin <nom_de_branche>
+```
+
+→ Créer une **Pull Request** (PR) sur GitHub :
+
+- Base : `main`
+    
+- Compare : `tic_branch`
+    
+- Ajouter une description claire.
+    
+
+→ Vérifier si “able to merge” s’affiche.
+
+→ Tac crée sa propre PR depuis `tac_branch` vers `main`.
+
+---
+
+### 🟥 Étape 5 — Gestion des conflits
+
+→ Lors de la PR de Tac, GitHub signale :  
+**“This branch has conflicts that must be resolved.”**
+
+→ Cliquer sur **“command line instructions”** pour résoudre localement.
+
+→ Dans le terminal, exécuter :
+
+```bash
+git fetch origin
+git checkout tic_branch
+git merge origin/main
+```
+
+→ Ouvrir le fichier en conflit (`same_file.html`).  
+Supprimer les marqueurs :
+
+```
+<<<<<<< HEAD
+<!-- commentaire Tic -->
+=======
+<!-- commentaire Tac -->
+>>>>>>> main
+```
+
+→ Garder la bonne version, enregistrer puis valider.
+
+```bash
+git add same_file.html
+git commit -m "Résolution du conflit sur same_file.html"
+git push origin tic_branch
+```
+
+→ Retourner sur GitHub, vérifier la PR, puis cliquer sur **Merge Pull Request** ✅
+
+---
+
+### 🟥 Étape 6 — Vérifications finales
+
+→ Vérifier que le fichier sensible est bien ignoré.
+
+```bash
+ls
+cat .gitignore
+```
+
+→ Vérifier que le fichier n’est **pas présent sur GitHub**.
+
+→ Vérifier les branches fusionnées.
+
+```bash
+git branch -a
+```
+
+→ Vérifier les commits récents.
+
+```bash
+git log --oneline
+```
+
+→ Supprimer les branches locales inutiles.
+
+```bash
+git branch -d tic_branch
+git branch -d tac_branch
+```
+
+---
+
+## 4️⃣ Résultat final
+
+- Dépôt Git local relié à GitHub.
+    
+- Deux collaborateurs actifs sur le même projet.
+    
+- Gestion correcte du `.gitignore`.
+    
+- Création, push et fusion des branches.
+    
+- Conflit résolu proprement en local.
+    
+- Projet synchronisé et à jour sur GitHub. 
